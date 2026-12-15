@@ -46,7 +46,6 @@ pipeline {
                     echo ' Pushing Docker image to AWS ECR...'
                     docker.withRegistry('https://790830541696.dkr.ecr.us-east-1.amazonaws.com', 'ecr:us-east-1:aws-ecr-credentials') {
                         sh """
-                            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
                             docker push ${IMAGE_NAME}:${IMAGE_TAG}
                             docker logout
                         """
