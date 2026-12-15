@@ -5,7 +5,7 @@ pipeline {
         GIT_CREDENTIALS = 'srinath111-token'
         DOCKER_REPO = 'https://github.com/srinath111/dockerimagepython1.git'
         DOCKER_HUB_CREDENTIALS= 'docker-hub'
-        IMAGE_NAME = 'srinathkoraboina/python'
+        IMAGE_NAME = '790830541696.dkr.ecr.us-east-1.amazonaws.com/app-repo'
         IMAGE_TAG = 'l123'
     }
 
@@ -35,7 +35,7 @@ pipeline {
             steps {
                 script {
                     echo 'Building Docker image...'
-                    sh 'docker build -t srinathkoraboina/python:l123 .'
+                    sh 'docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .'
                 }
             }
         }
@@ -43,10 +43,8 @@ pipeline {
             steps {
                 script {
                     input id: 'Deploy_approval', message: 'wait for approvl', ok: 'Yes, push', submitter: 'praneeth'
-                    echo ' Pushing Docker image to Docker Hub...'
-                    withCredentials([usernamePassword(credentialsId: DOCKER_HUB_CREDENTIALS,
-                                                     usernameVariable: 'DOCKER_USER',
-                                                     passwordVariable: 'DOCKER_PASS')]) {
+                    echo ' Pushing Docker image to AWS ECR...'
+                    docker.withRegistry('https://790830541696.dkr.ecr.us-east-1.amazonaws.com', 'ecr:us-east-1:aws-ecr-credentials') {
                         sh """
                             echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
                             docker push ${IMAGE_NAME}:${IMAGE_TAG}
